@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Penjaga Palang Pintu</title>
+<meta name="claude:search" content="Game arkade berbahasa Indonesia tentang penjaga perlintasan kereta api. Pemain menurunkan dan menaikkan palang pintu tepat waktu, meniup peluit untuk mengusir motor yang menerobos, dan menjaga kesabaran warga. Dunia 3D dengan enam lokasi: desa sawah, kota besar, pesisir, kebun teh, kampung pasar, dan pelabuhan, lengkap dengan siang, malam, dan hujan. Ada papan skor bersama. Railroad crossing gate keeper game, level crossing simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;700&display=swap">
+<style>
+:root{--blue:#14407c;--deep:#0c2a56;--red:#e0261c;--white:#fff;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color-scheme:light;background:var(--blue);color:#fff;font:500 16px/1.45 Barlow,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,button,b,#lvl{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+#stage{position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:10px 12px auto;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#hud>div{background:var(--deep);border-radius:8px;padding:5px 12px 6px;line-height:1.1;font-size:13px}
+#hud b{display:block;font-size:25px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}
+#hud>div{white-space:nowrap}#mood{flex:0 1 210px;margin-right:auto}
+#bar{display:block;height:13px;margin-top:7px;margin-bottom:5px;border-radius:7px;background:#ffffff33;overflow:hidden}
+#bar i{display:block;height:100%;background:#4fd06b;border-radius:7px}
+#lamps{display:flex;gap:5px;padding-top:6px;height:25px}
+#lamps i{width:15px;height:15px;border-radius:50%;background:#46d267;box-shadow:inset 0 -3px 0 #0003}
+#lamps i.off{background:#5b1d22}
+#say{position:absolute;left:0;right:0;top:78px;text-align:center;font:800 34px/1.05 "Barlow Condensed",sans-serif;pointer-events:none;color:#fff;-webkit-text-stroke:6px #0c2a56;paint-order:stroke fill;padding:0 16px}
+#desk{background:var(--blue);padding:0 max(12px,calc(50vw - 480px)) max(12px,env(safe-area-inset-bottom));position:relative}
+#desk::before{content:"";display:block;height:10px;margin:0 max(-1000px,-50vw) 10px;background:repeating-linear-gradient(115deg,#e0261c 0 26px,#fff 26px 52px)}
+#panel{position:relative;background:var(--deep);border-radius:10px;padding:8px 12px 10px;margin-bottom:10px}
+#info{display:flex;justify-content:space-between;gap:10px;font-size:15px;min-height:22px}
+#info span:last-child{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rel{position:relative;height:16px;margin-top:4px;overflow:hidden}
+.rel::before{content:"";position:absolute;left:0;right:0;top:7px;height:3px;background:#8fb3e6}
+.rel i{position:absolute;top:2px;height:13px;border-radius:3px;background:var(--sun);display:none}
+#cross{position:absolute;left:calc(50% - 7px);width:14px;bottom:8px;height:40px;border-radius:3px;border:2px solid #fff}
+#ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) 104px;gap:10px}
+button{font-weight:700;font-size:21px;line-height:1.05;color:#fff;border:0;border-radius:10px;min-height:64px;padding:6px 10px;cursor:pointer;background:#2c66b4;box-shadow:inset 0 -5px 0 #0003}
+button small{display:block;font:500 13px/1.2 Barlow,sans-serif}
+button:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #0003}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#gate{background:var(--red);font-size:27px;font-weight:800}
+#gate.shut{background:#138a43}
+#whis.hot{background:var(--sun);color:#0c2a56}
+#side{display:grid;grid-template-columns:1fr 1fr;gap:6px}#side #kam{grid-column:1/-1}#side button{min-height:0;padding:0;border-radius:8px;display:grid;place-items:center}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tunggu{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:18px}
+.menu #hud{display:none}
+#ov{position:absolute;inset:0;display:flex;padding:16px;z-index:3;pointer-events:none}
+#card{pointer-events:auto;width:430px;max-height:100%;overflow:auto;background:var(--blue);border-radius:16px;user-select:text;box-shadow:0 12px 40px #0006}
+#card::before{content:"";display:block;height:14px;background:repeating-linear-gradient(115deg,#e0261c 0 34px,#fff 34px 68px)}
+#main{padding:16px 20px 18px}#rank{padding:16px 20px 20px;background:var(--deep)}
+h1{font-size:40px;line-height:.98;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:23px;margin:0 0 8px;font-weight:700}
+#tempat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#tempat button{padding:0 0 8px;min-height:0;text-align:left;font-size:19px;background:var(--deep);box-shadow:none;overflow:hidden;display:flex;flex-direction:column;border:3px solid transparent}
+#tempat button[aria-pressed=true]{border-color:var(--sun)}
+#tempat img{width:100%;aspect-ratio:2.1;object-fit:cover;display:block;background:#2c66b4}#tempat span{padding:6px 9px 1px}#tempat small{padding:0 9px}
+#go:disabled{opacity:.5}
+#main ul{margin:14px 0 0;padding:0;list-style:none}#main li{padding:7px 0;border-top:1px solid #ffffff2b}
+kbd{font:700 14px Barlow,sans-serif;background:#fff;color:var(--deep);border-radius:4px;padding:1px 7px}
+#go{background:var(--red);width:100%;font-size:27px;font-weight:800}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px;font-size:14px;line-height:1.2}
+#stats b{display:block;font-size:38px;line-height:1}
+ol{margin:0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+ol li{display:flex;gap:10px;padding:5px 0;border-top:1px solid #ffffff22}ol li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ol li span:first-child{width:1.5em}ol .me{color:var(--sun);font-weight:700}
+#save{display:flex;gap:8px;margin-bottom:12px}
+#save input{flex:1;font:500 16px Barlow,sans-serif;padding:0 12px;border:0;border-radius:8px;min-height:48px;background:#fff;color:#0c2a56}#save button{min-height:48px;font-size:19px}
+#note{font-size:14px;margin:8px 0 0}
+@media(max-width:820px){#ov{padding:0;align-items:flex-end}#card{width:100%;max-height:64%;border-radius:16px 16px 0 0}h1{font-size:34px}#tempat{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding-inline:20px;scroll-padding:20px}#tempat button{flex:0 0 164px;scroll-snap-align:start}}
+@media(max-width:600px){#ctl{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) 98px!important}#hud{gap:5px;inset:8px 8px auto}#hud>div{padding:5px 9px}#hud b{font-size:21px}#gate{font-size:23px}button{font-size:19px}#ctl{gap:8px}}
+@media(max-height:520px){#panel{padding:4px 12px;margin-bottom:6px}button{min-height:50px}#say{top:62px;font-size:26px}}
+</style></head><body class="menu">
+<div id="stage"><canvas id="gl"></canvas><canvas id="cv" aria-label="Perlintasan kereta api dilihat dari atas"></canvas>
+<div id="tunggu">Menyiapkan dunia 3D</div><div id="hud"><div>Skor<b id="sc">0</b></div><div id="mood">Kesabaran<span id="bar"><i style="width:100%"></i></span></div><div><span id="shift">Pagi</span><b id="lvl">Level 1</b></div><div>Nyawa<span id="lamps"><i></i><i></i><i></i></span></div></div>
+<div id="say" role="status"></div></div>
+<div id="desk"><div id="panel"><div id="info"><span id="inf1">Jalur kosong</span><span id="inf2"></span></div><div class="rel"><i></i><i></i></div><div class="rel"><i></i><i></i></div><div id="cross"></div></div>
+<div id="ctl"><button id="whis">Peluit<small>Usir motor (P)</small></button><button id="gate">Tutup palang<small>Spasi</small></button>
+<div id="side"><button id="kam" aria-label="Ganti kamera (C)"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button id="mute" aria-label="Suara"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button><button id="pause" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div></div>
+<div id="ov"><div id="card"><div id="main"><h1 id="ttl">Penjaga Palang Pintu</h1>
+<div id="stats" hidden></div>
+<div id="tempat" role="group" aria-label="Pilih lokasi"></div><button id="go" disabled>Mulai jaga</button><ul id="how"><li>Pilih lokasi, lalu pantau papan jalur. Tutup palang sebelum kereta lewat: <kbd>Spasi</kbd></li><li>Tutup mepet, kurang dari 4,5 detik sebelum kereta, untuk bonus “Pas!”</li><li>Buka lagi secepatnya. Warga yang antre lama kehilangan sabar.</li><li>Motor menerobos? Tiup peluit sebelum ia sampai rel: <kbd>P</kbd></li><li>Level naik setiap malam tiba. Makin tinggi level, kereta makin rapat dan jalan makin ramai.</li><li>Ganti sudut kamera: <kbd>C</kbd></li></ul>
+</div>
+<div id="rank"><h2>Papan skor</h2><form id="save" hidden><input id="nick" maxlength="16" placeholder="Nama panggilan" aria-label="Nama panggilan" autocomplete="off"><button>Simpan</button></form><ol id="top"></ol><p id="note"></p><claude-share></claude-share></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="dunia.js"></script>
+<script src="main.js"></script>
+</body></html>
